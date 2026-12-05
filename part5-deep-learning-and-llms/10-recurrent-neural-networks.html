@@ -30,6 +30,14 @@
       and the memory of earlier inputs \(h_{t-1}\).
     </div>
 
+    <div class="callout blue">
+      <strong>Watch the example:</strong>
+      <a href="https://www.youtube.com/watch?v=OoAe3pIFErw">Lesson 1 — RNN Hidden State</a>
+      follows <strong>“The invoice was paid”</strong> through the same two neurons, one word at a time.
+      The walkthrough below uses the same inputs and diagrams. The video has selectable English, Tamil, Hindi and Sinhala subtitles.
+      Start here for hidden-state intuition, then continue through this chapter for predictions, training and gated memory.
+    </div>
+
     <h2>1) Why not just flatten sequence data into a giant vector?</h2>
     <p>
       Sequence data is data where order matters: a time series, an audio waveform, a sentence, a video, or a stream of sensor readings.
@@ -94,11 +102,170 @@
       </tbody>
     </table>
 
-    <h2>2) The simplest RNN unit (Elman unit): equations and intuition</h2>
+    <h2>2) The simplest RNN unit: “The invoice was paid”</h2>
+
+    <p>
+      Let us build this step by step. We use four word-level tokens, each represented by <strong>five real-valued numbers</strong>,
+      and a hidden layer containing <strong>two neurons, A and B</strong>. These numbers are features, not binary bits.
+      A real tokenizer can split words into smaller tokens; here we deliberately use one token per word to make the recurrence easy to follow.
+      The vectors and weights are illustrative, rather than embeddings from a trained language model.
+    </p>
+    <table>
+      <thead><tr><th>Time step</th><th>Current word</th><th>Five input features</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>The</td><td><code>[0.2, 0.1, 0.0, 0.3, -0.1]</code></td></tr>
+        <tr><td>2</td><td>invoice</td><td><code>[0.8, -0.2, 0.5, 0.1, 0.3]</code></td></tr>
+        <tr><td>3</td><td>was</td><td><code>[0.1, 0.4, -0.3, 0.2, 0.0]</code></td></tr>
+        <tr><td>4</td><td>paid</td><td><code>[0.6, 0.3, 0.7, -0.2, 0.4]</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Step 1: give both neurons the word and the previous state</h3>
+    <p>
+      Before reading “The”, initialise the hidden state to \(h_0=[0,0]\).
+      Its two entries are the previous output of A and the previous output of B.
+      <strong>Every one of the five current input values, and both previous hidden values, reaches each neuron.</strong>
+      Neuron A receives seven values. Neuron B receives the same seven values, through its own connections.
+    </p>
+    <figure>
+      <a href="../assets/images/rnn-hidden-state/seven-inputs-symbolic-weights.png">
+        <img src="../assets/images/rnn-hidden-state/seven-inputs-symbolic-weights.png" width="1920" height="1080" loading="lazy"
+          style="width:100%;height:auto;border-radius:12px"
+          alt="RNN lesson frame with five word features and two previous hidden values on the left, connected to both neurons A and B. Neuron B’s seven weights are highlighted. Updated state is on the right." />
+      </a>
+      <figcaption>
+        From Lesson 1 at 01:48. Each neuron receives all seven values. The gold paths highlight B’s five word inputs;
+        the violet paths highlight its two state inputs. Click the image to inspect the full-size diagram.
+      </figcaption>
+    </figure>
+    <div class="callout">
+      <strong>Keep this distinction in mind:</strong> a single neuron produces one scalar value.
+      The two outputs together form the hidden-state vector \(h_t=[h_{A,t},h_{B,t}]\).
+      In this standard dense RNN, the recurrence includes A-to-A, A-to-B, B-to-A and B-to-B connections
+      <em>from the previous time step</em>. A’s new output is not passed to B to calculate B’s output at the same step.
+      Both updates use the saved previous state.
+    </div>
+
+    <h3>Step 2: multiply by weights, add a bias, then apply tanh</h3>
+    <p>
+      Label A’s connection weights \(w_{A1},\ldots,w_{A7}\), and B’s weights \(w_{B1},\ldots,w_{B7}\).
+      Each neuron multiplies its inputs by its own weights, adds those contributions and its bias, then applies
+      the hyperbolic tangent activation. The same inputs can produce different outputs because the neurons have different parameters.
+      Writing \(x_{t,1},\ldots,x_{t,5}\) for the current word’s five features, A computes:
+    </p>
+    <p>
+      \[
+      \begin{aligned}
+      z_{A,t} &amp;= w_{A1}x_{t,1}+w_{A2}x_{t,2}+w_{A3}x_{t,3} \\
+               &amp;\quad +w_{A4}x_{t,4}+w_{A5}x_{t,5} \\
+               &amp;\quad +w_{A6}h_{A,t-1}+w_{A7}h_{B,t-1}+b_A \\
+      h_{A,t} &amp;= \tanh(z_{A,t}).
+      \end{aligned}
+      \]
+    </p>
+    <p>
+      B performs the same operations with its own seven weights and bias to obtain \(h_{B,t}\).
+      Tanh maps each weighted sum to a number between −1 and 1. After “The”, the two outputs in our example are approximately
+      \([0.168,-0.139]\). Save both values together before moving to the next word.
+    </p>
+
+    <h3>Step 3: replace the word vector and carry both outputs forward</h3>
+    <p>
+      For “invoice”, replace the five input features with its word vector. Move the saved state
+      \([0.168,-0.139]\) to the <strong>left-hand previous-state inputs</strong>.
+      Both neurons again receive all seven values, and reuse their existing weights and biases.
+      This produces the next pair, approximately \([0.490,-0.155]\), on the right.
+    </p>
+    <figure>
+      <a href="../assets/images/rnn-hidden-state/invoice-hidden-state.png">
+        <img src="../assets/images/rnn-hidden-state/invoice-hidden-state.png" width="1920" height="1080" loading="lazy"
+          style="width:100%;height:auto;border-radius:12px"
+          alt="After processing invoice, both neurons combine its five input features with the previous state 0.17 and minus 0.14. Tanh gives the updated hidden values 0.49 and minus 0.15 on the right." />
+      </a>
+      <figcaption>
+        From Lesson 1 at 02:50, after the update has settled. Previous state stays on the left and updated state stays on the right.
+        The on-screen values are rounded to two decimal places.
+      </figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>After reading</th><th>Hidden state [A, B], rounded</th><th>What happens next</th></tr></thead>
+      <tbody>
+        <tr><td>No words yet</td><td><code>[0.000, 0.000]</code></td><td>Read “The” with the initial state.</td></tr>
+        <tr><td>The</td><td><code>[0.168, -0.139]</code></td><td>Use both values when reading “invoice”.</td></tr>
+        <tr><td>The invoice</td><td><code>[0.490, -0.155]</code></td><td>Use both values when reading “was”.</td></tr>
+        <tr><td>The invoice was</td><td><code>[0.153, -0.177]</code></td><td>Use both values when reading “paid”.</td></tr>
+        <tr><td>The invoice was paid</td><td><code>[0.328, 0.285]</code></td><td>Retain the final encoded representation.</td></tr>
+      </tbody>
+    </table>
+    <details>
+      <summary>Optional: reproduce the video’s hidden states in Python</summary>
+      <p>
+        These fixed toy parameters reproduce the values above. Each row belongs to one neuron.
+        Compute both new values from <code>previous</code>, then replace the state together.
+        This is an inference demonstration; no training takes place in this loop.
+      </p>
+      <pre><code class="language-python">from math import tanh
+
+words = ["The", "invoice", "was", "paid"]
+inputs = [
+    [0.2, 0.1, 0.0, 0.3, -0.1],
+    [0.8, -0.2, 0.5, 0.1, 0.3],
+    [0.1, 0.4, -0.3, 0.2, 0.0],
+    [0.6, 0.3, 0.7, -0.2, 0.4],
+]
+input_weights = [[0.4, -0.2, 0.3, 0.1, -0.3],
+                 [-0.1, 0.5, 0.2, -0.4, 0.3]]
+state_weights = [[0.5, 0.2], [-0.3, 0.4]]
+biases = [0.05, -0.02]
+
+def dot(weights, values):
+    return sum(w * value for w, value in zip(weights, values))
+
+state = [0.0, 0.0]
+for word, x in zip(words, inputs):
+    previous = state
+    state = [
+        tanh(dot(wx, x) + dot(wh, previous) + bias)
+        for wx, wh, bias in zip(input_weights, state_weights, biases)
+    ]
+    print(word, [round(value, 3) for value in state])</code></pre>
+    </details>
+    <p>
+      Four word tokens mean <strong>four recurrent updates</strong>. With 100 tokens, the same network would perform 100 updates,
+      while the hidden state would still contain two values. Sequence length determines how often the cell runs;
+      hidden size determines how many values it carries. The weights stay fixed during this forward pass.
+    </p>
+
+    <h3>Step 4: understand the encoder role</h3>
+    <p>
+      In this walkthrough, the RNN reads the input sequence and leaves us with a compact representation, the final state \(h_4\).
+      That is why we call it an <strong>encoder</strong> here. “Encoder” describes its role in the system.
+      The final state is a compressed summary, with no guarantee that it preserves every detail of the phrase.
+      Our two-number example demonstrates the mechanics; its illustrative parameters have not been trained to represent invoice meaning.
+    </p>
+    <figure>
+      <a href="../assets/images/rnn-hidden-state/encoder-role.png">
+        <img src="../assets/images/rnn-hidden-state/encoder-role.png" width="1920" height="1080" loading="lazy"
+          style="width:100%;height:auto;border-radius:12px"
+          alt="Lesson diagram showing the input words, current input and previous state feeding an RNN, with a two-value encoded representation on the right." />
+      </a>
+      <figcaption>From Lesson 1 at 00:34. The encoder turns the input sequence into a compact hidden-state representation.</figcaption>
+    </figure>
+    <details>
+      <summary>Check your understanding before continuing</summary>
+      <p><strong>Does B receive only A’s previous output?</strong> B receives both previous hidden values, plus all five current word features.</p>
+      <p><strong>Why don’t A and B always produce the same number?</strong> Each neuron has its own weights and bias.</p>
+      <p><strong>Do we create four separate networks for four words?</strong> The same two neurons and parameters are reused for all four updates.</p>
+      <p><strong>Have we predicted the next word yet?</strong> We have updated the hidden state. A separate prediction layer can use it, as the next section explains.</p>
+    </details>
+
+    <h3>From the two-neuron example to the general equation</h3>
 
     <p>
       At each time step \(t\), the RNN consumes an input vector \(x_t \in \mathbb{R}^{D}\) and updates a hidden state
       \(h_t \in \mathbb{R}^{M}\). Then it optionally produces an output \(\hat{y}_t\).
+      Our example has \(D=5\) and \(M=2\). The two rows of \(W_{xh}\) contain A’s and B’s five input weights;
+      the two rows of \(W_{hh}\) contain their two recurrent weights. Matrix notation packages the same scalar calculations together.
     </p>
 
     <h3>Core equations</h3>
@@ -332,6 +499,10 @@
     </table>
 
     <h2>4) Practical seq2seq example: translating “my name is dinesh”</h2>
+    <p>
+      The invoice walkthrough established how an encoder updates its state. Now we use a separate translation example to add a decoder
+      and show how an encoded representation can help generate a new sequence.
+    </p>
     <p>
       A useful way to understand RNN inputs and outputs is to walk through a tiny machine-translation problem:
       translate <strong>“my name is dinesh”</strong> into <strong>“mon nom est dinesh”</strong>. A classic RNN translation
