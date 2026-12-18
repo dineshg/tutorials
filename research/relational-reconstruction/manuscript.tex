@@ -1,0 +1,599 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=24mm,bottom=24mm,headheight=15pt,footskip=27pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,newtxtext,newtxmath,booktabs,microtype,xcolor,tikz,fancyhdr,enumitem}
+\usepackage[colorlinks=true,allcolors=teal,pdfauthor={Dinesh Gamage},pdftitle={When binary experiments require complex amplitudes},pdfsubject={Sharp simulation errors and a conditional reconstruction of scalar amplitudes}]{hyperref}
+\definecolor{ink}{HTML}{152D45}\definecolor{sea}{HTML}{007468}\definecolor{rust}{HTML}{AC3D17}
+\definecolor{mist}{HTML}{EAF5F2}\definecolor{rulec}{HTML}{BCD2CF}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{sea}\textbf{QUANTUM FOUNDATIONS}\quad\color{ink}Research manuscript\quad$\cdot$\quad Revision 2}
+\fancyhead[R]{\sffamily\footnotesize D. Gamage}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}When binary experiments require complex amplitudes}
+\fancyfoot[R]{\sffamily\small\textbf{\thepage}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlist{nosep,leftmargin=1.65em}
+\newcommand{\hd}[1]{\par\medskip{\large\sffamily\bfseries\color{ink}#1\par}\nobreak}
+\newcommand{\page}[3]{\clearpage\pdfbookmark[1]{#2}{#3}\label{#3}{\color{sea}\footnotesize\sffamily\bfseries #1\par}\vspace{2pt}{\LARGE\sffamily\bfseries\color{ink}#2\par}\medskip}
+\newcommand{\R}{\mathbb R}\newcommand{\Q}{\mathbb Q}\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathcal A}\newcommand{\E}{\mathcal E}
+\newcommand{\tv}{\operatorname{TV}}\newcommand{\tr}{\operatorname{tr}}\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rk}{\operatorname{rank}}\newcommand{\one}{\mathbf 1}
+\newcommand{\disp}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-18pt}{\color{ink}#1}}\par\endgroup\smallskip}
+\newcommand{\arx}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\captext}[2]{{\small\textbf{Fig. #1 $\vert$} #2\par}}
+\newcommand{\pp}[1]{p.~\pageref{#1}}
+\raggedbottom
+\begin{document}
+\linespread{1.075}\selectfont
+\pdfbookmark[1]{Abstract and main results}{start}
+{\fontsize{27}{29}\selectfont\sffamily\bfseries\color{ink}When binary experiments require\\complex amplitudes\par}
+\smallskip
+{\large Dinesh Gamage}\hfill{\small\sffamily Theoretical research \quad$\cdot$\quad Preprint}
+\par\medskip
+\textbf{Abstract.} A sender encodes one of four labels in a two-level system. The receiver must return a uniformly chosen different label. A complex qubit can do this exactly. How well can a real qubit do if the devices share a random variable? We characterise every feasible set of input-specific error tolerances at every visibility and for every fixed discrete law of shared randomness. Among features of the shared source, only its most probable setting matters. Without shared randomness a single protocol attains both the minimum uniform mean error $1/12$ and the minimum worst-input error $1/6$. We derive a finite-sample test that works without a fitted noise model. We then ask when such a test selects the scalar arithmetic itself. In an additive model with one lossless mixer, full analyser access and finite single-channel response dimension, independent product experiments force the completed algebra to be real or complex. A sharp dimension gap quantifies the obstruction to other algebras. We identify the assumptions needed for this inference and examine separately what the resulting record geometry can determine about spacetime.
+
+\hd{The operational question}
+Suppose the sender sees label 2. Returning 1 every time avoids 2, yet fails the task. The receiver must also reproduce the relative frequencies of 1, 3 and 4. Testing the whole distribution makes a difference. A table with four independent rows cannot factor through the three real parameters of an unnormalised real two-level state. Nevertheless, changing the devices together from run to run can hide that limitation.
+
+The exact qubit--rebit separation appears in the communication tests of Heinosaari and Kerppo \cite{hk} and in Elliott's exclusion task \cite{elliott}. Elliott gave the $1/12$ construction. A public proof record establishes its optimality for the uniform mean without a shared random variable \cite{lean}. Our question is how the errors can be distributed among inputs, and how much coordination removes the discrepancy. The distinction between dimension and shared randomness is central to interpreting such tests \cite{vicente}.
+
+\disp{\textbf{The answer at full visibility.} If the most probable shared setting occurs with probability $q$, the two largest allowed row errors must sum to at least $[q-2/3]_+$. This condition is also sufficient. A fair shared coin permits perfect simulation. A $90{:}10$ coin leaves a minimum worst-input error of $7/60$.}
+
+\hd{Guide to the proofs}
+The communication problem and its solutions occupy pp.~\pageref{task}--\pageref{anis}. Pages~\pageref{sic}--\pageref{power} establish optimality for a particular statistical witness and explain how to use it. The reconstruction on pp.~\pageref{model}--\pageref{bridge} specifies the extra assumptions needed to infer complex scalars. The final geometric analysis begins on \pp{geo}. All results are theoretical.
+
+\page{01\quad COMMUNICATION}{Which error budgets can a real qubit meet?}{task}
+For visibility $v\in[0,1]$ the target is the row-stochastic matrix
+\begin{equation}
+ P_v(j|i)=\frac{1-v}{4}+\frac v3(1-\delta_{ij}),\qquad 1\le i,j\le4.
+ \label{pv}
+\end{equation}
+Given a stochastic table $Q$, write $e_i=\tv(P_v(i,\cdot),Q(i,\cdot))=\frac12\sum_j|P_v(j|i)-Q(j|i)|$. A budget $b_i\ge0$ means $e_i\le b_i$. For any vector $b$, use $b_{[1]}\ge b_{[2]}\ge\cdots$ for its entries in decreasing order.
+
+\textbf{Resources.} A classical variable $F$, the \emph{flag}, is available to both devices before the input arrives. It has a fixed finite or countable distribution $(q_f)$ independent of that input. Write $q=\max_f q_f$. Conditional on $F=f$, a sender prepares a real symmetric $2\times2$ positive matrix $\rho_{i,f}$ of trace one. The receiver uses a single four-outcome measurement with real positive effects $E_{j,f}$ summing to $I$. The table is
+\[
+ Q=\sum_f q_f A_f,\qquad (A_f)_{ij}=\tr(\rho_{i,f} E_{j,f}).
+\]
+Local private randomness is allowed. There is no side channel, extra shared state or additional shared seed. A fixed branch has rank at most three by expansion in a basis of real symmetric matrices. We call this message a \emph{rebit}. A qubit replaces symmetric matrices by complex Hermitian ones.
+
+\disp{\textbf{Theorem 1 (complete tolerance criterion).} For any fixed flag law, define $a=v/3$ and $\Delta=[a-(1-q)]_+$, with $[x]_+=\max(x,0)$. A rebit can meet the four budgets if and only if
+\begin{equation}
+                 b_{[1]}+b_{[2]}\ \ge\ \Delta . \label{budget}
+\end{equation}
+The same criterion holds if one allows every stochastic table of rank at most three in each branch. It describes the upward closure of the attainable error vectors.}
+
+\hd{Consequences for experimental design}
+For an input prior $\pi$, write $\pi_{\min}=\min_i\pi_i$. The exact minima are
+\begin{equation}
+ \min_Q\sum_i\pi_i e_i=\pi_{\min}\Delta,\qquad
+ \min_Q\max_i e_i=\Delta/2,\qquad
+ \min_Q\|e\|_r=2^{1/r-1}\Delta\quad(1\le r<\infty).
+ \label{opt}
+\end{equation}
+Condition \eqref{budget} proves the lower bounds by convexity. Concentrating the error on a least likely input attains the weighted minimum. Splitting it equally between any two inputs attains every unweighted norm minimum at once, including the uniform mean and maximum. The proof below constructs both choices.
+
+For a complex qubit take unit Bloch vectors $r_i$ at a regular tetrahedron, states $(I+r_i\cdot\sigma)/2$ and effects $(I-vr_j\cdot\sigma)/4$, where $\sigma=(X,Y,Z)$ denotes the Pauli matrices. Their trace pairings give \eqref{pv} because $r_i\cdot r_j=-1/3$ for different vertices. No flag is needed.
+
+\page{02\quad LOWER BOUND}{A contrast that every singular branch loses}{contrast}
+For an $n\times n$ stochastic matrix $P$, let $H_0$ be the real row vectors with sum zero. Define the minimum gain on input contrasts by
+\begin{equation}
+ \eta(P)=\min_{z\in H_0,\ \|z\|_1=1}\|zP\|_1 .
+ \label{eta}
+\end{equation}
+Every such $z$ is half a difference of two probability distributions with disjoint supports. Thus $\eta(P)$ measures how much separation the channel retains for the least distinguishable pair of disjoint input mixtures. It vanishes exactly when $P$ is singular, because $P\one=\one$ forces all left null vectors into $H_0$.
+
+\textbf{Lemma 2.} Suppose $Q=qA+(1-q)B$ with $A$ singular and both matrices stochastic. For any target $P$, put $e_i=\tv(P(i,\cdot),Q(i,\cdot))$. Then
+\begin{equation}
+ \eta(Q)\le1-q,\qquad e_{[1]}+e_{[2]}\ge[\eta(P)-(1-q)]_+ .
+ \label{lower}
+\end{equation}
+\textit{Proof.} Take $zA=0$, $\|z\|_1=1$. The positive and negative parts of $z$ each have mass $1/2$, so $|z_i|\le1/2$. Stochastic matrices contract the row $\ell_1$ norm by the triangle inequality. Thus $\|zQ\|_1=(1-q)\|zB\|_1\le1-q$. Also
+\[
+ \eta(P)\le\|zP\|_1\le 1-q+2\sum_i |z_i|e_i\le1-q+e_{[1]}+e_{[2]} .
+\]
+The last step maximises a weighted sum subject to the cap $|z_i|\le1/2$ and total weight one. \hfill$\square$
+
+Apply the lemma to a largest flag and the mixture of all remaining flags. If $q=1$, $B$ is immaterial. On $H_0$ we have $zP_v=-az$, so $\eta(P_v)=a$. This proves necessity in Theorem 1. The proof works for any number of labels whenever at least one designated branch is singular.
+
+\hd{Computing the contrast directly from a table}
+For invertible $P$, the inverse preserves $H_0$. The minimum gain equals the reciprocal of the induced norm of the inverse on that subspace. In the notation of coefficients of ergodicity \cite{ipsen}, the explicit formula is
+\begin{equation}
+ \eta(P)=\frac{2}{\displaystyle\max_{i<j}\sum_k|(P^{-1})_{ik}-(P^{-1})_{jk}|}.
+ \label{inverse}
+\end{equation}
+Indeed, the unit ball in $H_0$ is the convex hull of the vectors $(e_i^\top-e_j^\top)/2$ for $i\ne j$, where here $e_i$ denotes a coordinate column. Split any unit vector into its positive and negative parts and couple the two masses to obtain such a convex combination. These vectors are extreme, since a linear functional with unique maximum at $i$ and minimum at $j$ exposes the corresponding vertex. The maximum inverse norm is therefore attained at one of these differences. Only six row pairs are required for four labels.
+
+\page{03\quad MATCHING CONSTRUCTION}{How to place the error on any two inputs}{trine}
+Assume first that $q\ge1-a$. Pool all flags other than a largest one into a second branch of mass $t=1-q\le a$. We construct the error vector
+\[
+ (0,0,\lambda\Delta,(1-\lambda)\Delta),\qquad 0\le\lambda\le1 .
+\]
+A simultaneous permutation of inputs and outputs moves the last two errors to any chosen pair. For $\Delta>0$, take $\lambda\Delta$ between $\max(0,\Delta-b_{[2]})$ and $\min(\Delta,b_{[1]})$. This interval is nonempty exactly under \eqref{budget}. For $\Delta=0$ any split suffices.
+
+\hd{Three planar states and one duplicate}
+At full visibility $v=1$, put $c=2/(3q)$, which lies in $[0,1]$. Take three real Bloch vectors $u_k$ separated by $120^\circ$ and states $\rho_k=(I+u_k\cdot(X,Z))/2$. Encode label 4 by $\rho_3$. With probability $c$ the receiver measures the three effects $(I-u_k\cdot(X,Z))/3$. They are positive and sum to $I$. The matching outcome has probability zero and each other outcome has probability $1/2$.
+
+Write $L=(\lambda,1-\lambda)$ for a distribution on outputs $(3,4)$ and $L'=(1-\lambda,\lambda)$. Keep trine outcomes 1 and 2. Replace trine outcome 3 by a draw from $L'$. With probability $1-c$ skip the measurement and draw from $L$. In the second branch, inputs 1 and 2 use $L$, input 3 returns 4 and input 4 returns 3. A single classical bit encoded in orthogonal states implements this branch by sampling the desired answer at the sender.
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+\draw[rulec] (0,0) circle (1.23);
+\foreach \a/\b in {90/1,210/2,330/{3,4}}{
+\draw[->,thick,sea] (0,0)--(\a:1.23);
+\fill[sea] (\a:1.23) circle (2pt);
+\node at (\a:1.65) {\b};}
+\node[anchor=west,text=ink] at (2.6,1.03) {Realised probabilities at full visibility};
+\node[anchor=west] at (2.5,-.26) {$\displaystyle Q=
+\begin{pmatrix}
+0&1/3&1/3&1/3\\
+1/3&0&1/3&1/3\\
+1/3&1/3&\color{rust}\lambda\Delta&1/3-\lambda\Delta\\
+1/3&1/3&1/3-(1-\lambda)\Delta&\color{rust}(1-\lambda)\Delta
+\end{pmatrix}$};
+\end{tikzpicture}
+\end{center}
+\captext{1}{The main branch encodes two inputs identically. Since $qc/2=1/3$ and $q(1-c)=\Delta$, the only errors move probability between outputs 3 and 4. The highlighted entries give their magnitudes.}
+
+\hd{Adding uniform noise without extra coordination}
+For $v>0$ use the full-visibility formula at $q'=1-t/v\ge2/3$. In the main branch keep the same states and run that measurement protocol with probability $vq'/q$, otherwise output a uniform label. Keep the other branch unchanged. The resulting table is $vQ_{1,q'}+(1-v)\one\one^\top/4$ because $v(1-q')=t$. Thus both errors scale by $v$ and $v(q'-2/3)=a-t=\Delta$. For $v=0$ a uniform answer suffices.
+
+\page{04\quad EXACT SIMULATION}{Why the largest atom is enough}{flags}
+The preceding construction covers a dominant flag. For $q<1-a$ a proof for a freely chosen two-point law would leave a gap. A given source of randomness may never output an event of probability exactly $1-a$. The following construction uses only deterministic grouping of the available flag values.
+
+\textbf{Grouping lemma.} If $0<a\le1/3$ and every atom has mass at most $1-a$, there is a group of atoms with total mass $b\in[a,1-a]$. A single atom in that interval works. Otherwise all atoms have mass below $a$. Accumulate them until their sum first reaches $a$. The sum is less than $2a\le1-a$. The crossing occurs after finitely many terms even for countably many atoms. \hfill$\square$
+
+\hd{A planar decomposition}
+Take three orthogonal columns of signs, each orthogonal to $\one$, and define a family of tables
+\begin{equation}
+ [h_1\ h_2\ h_3]=
+ \begin{pmatrix}1&1&1\\1&-1&-1\\-1&1&-1\\-1&-1&1\end{pmatrix},
+ \quad P(c)=\frac14\left(\one\one^\top-\sum_{\ell=1}^3 c_\ell h_\ell h_\ell^\top\right)
+ \label{signs}
+\end{equation}
+for $c_\ell\ge0$, $\sum c_\ell\le1$. The identity $\sum h_\ell h_\ell^\top=4I-\one\one^\top$ gives $P_v=P(a,a,a)$. Put $r_i=(\sqrt{c_\ell}\,h_\ell(i))_{\ell=1}^3$. These vectors have length at most one and sum to zero. The states $(I+r_i\cdot\sigma)/2$ and effects $(I-r_j\cdot\sigma)/4$ realise $P(c)$. With at most two active coefficients the components can be assigned to $X,Z$, so every matrix is real.
+
+Choose the group of mass $b$ from the lemma. Give the first group coefficient mass $a$ on axis 1 and the other group mass $a$ on axis 2. Split axis 3 by setting $x=\min(a,b-a)$. Then
+\[
+ P_v=bP\left(\frac{a}{b},0,\frac{x}{b}\right)
+       +(1-b)P\left(0,\frac{a}{1-b},\frac{a-x}{1-b}\right).
+\]
+Both triples sum to at most one. The residual capacities $b-a$ and $1-b-a$ sum to $1-2a\ge a$. Each group uses a rebit and the combined table is exact. This completes Theorem 1. \hfill$\square$
+
+\disp{\textbf{Examples.} At $v=1$ a fair coin gives two groups of mass $1/2$, with triples $(2/3,0,1/3)$ and $(0,2/3,1/3)$. Four equiprobable settings can be grouped in pairs. A single setting of mass $0.8$ prevents exact simulation regardless of how the remaining $0.2$ is distributed.}
+
+If all that is known is $q\ge p$, minimising over such laws replaces $q$ by $p$ in \eqref{budget}. For $p\le1-a$ use the law $(1-a,a)$. Otherwise use $(p,1-p)$. The fixed-law statement is stronger because it also applies when this choice is unavailable.
+
+\page{05\quad UNEQUAL CONTRASTS}{A sharp bound beyond uniform noise}{anis}
+An experiment can preserve some differences between inputs better than others. In \eqref{signs} each $h_\ell$ divides the four labels into two pairs. The coefficient $c_\ell$ is precisely the retained separation for the corresponding contrast, since $h_\ell^\top P(c)=-c_\ell h_\ell^\top$.
+
+\disp{\textbf{Theorem 3.} Let $c_1\ge c_2\ge c_3\ge0$ with $\sum c_\ell\le1$. For the target $P(c)$ and any fixed flag distribution with largest atom $q$, the minimum worst-input error for a rebit is
+\[
+ \frac12[c_3-(1-q)]_+ .
+\]
+The same value holds for the relaxation to singular stochastic tables in each branch.}
+
+\textit{Proof.} If $c_3=0$, a rebit already suffices. Otherwise $P(c)^{-1}$ has the form \eqref{signs} with coefficients $1/c_\ell$, without the nonnegativity requirement on the resulting entries. A pair of rows differs in exactly two signs, say $k,l$. The difference has $\ell_1$ norm $|1/c_k+1/c_l|+|1/c_k-1/c_l|$. Equation \eqref{inverse} gives $\eta(P(c))=c_3$. Lemma 2 supplies the lower bound.
+
+When $t=1-q<c_3$, allocate coefficient masses $(c_1,c_2,0)$ to the largest atom and $(0,0,t)$ to its complement, dividing by each branch mass to obtain its triple. Omit a zero-mass branch. Since $c_1+c_2\le1-c_3<q$, both are valid planar implementations. Replacing $c_3$ by $t$ changes every row by total variation $(c_3-t)/2$.
+
+When $q\le1-c_3$, group the atoms as on \pp{flags}, now with $a=c_3$. Call the larger group mass $b\ge1/2$. Place $c_2\le1/2$ in this group and $c_3$ in the other. Split $c_1$ between the residual capacities, whose sum is at least $c_1$. Both branches remain planar and their mixture gives $P(c)$. \hfill$\square$
+
+\begin{center}
+\begin{tikzpicture}[x=10.4cm,y=16cm,font=\sffamily\footnotesize]
+\fill[mist] (0,0) rectangle (.33333,.183);
+\foreach \y/\lab in {0/0,0.083333/{1/12},0.166666/{1/6}} {
+\draw[rulec] (0,\y)--(1,\y);
+\node[left] at (0,\y) {$\lab$};}
+\draw[ink] (0,.185)--(0,0)--(1,0);
+\draw[sea,very thick] (0,0)--(.33333,0)--(1,.166666);
+\draw[rust,very thick,dashed] (0,0)--(.33333,0)--(1,.083333);
+\foreach \x/\lab in {0/{1/2},.33333/{2/3},.66666/{5/6},1/1} {
+\draw[ink] (\x,0)--(\x,-.004) node[below] {$\lab$};}
+\node[sea,align=center] at (.163,.098) {Exact simulation};
+\node[sea,anchor=west] at (1,.166666) {Worst input};
+\node[rust,anchor=west] at (1,.083333) {Uniform mean};
+\node at (.5,-.059) {Largest flag probability $q$};
+\node[rotate=90] at (-.111,.09) {Minimum error};
+\end{tikzpicture}
+\end{center}
+\captext{2}{The symmetric case $c_1=c_2=c_3=1/3$ has the largest possible worst-input penalty within this family. The balanced error split in Fig.~1 attains both curves. For unequal coefficients the theorem concerns only the worst input.}
+
+\page{06\quad QUANTUM LIMIT}{Which quantum tables preserve contrasts best?}{sic}
+Is the exclusion table especially favourable for the witness $\eta$? Consider a single fixed complex $m$-level device, with $n=m^2$ preparations and one $n$-outcome measurement. A symmetric informationally complete set (SIC) consists of $m^2$ pure projectors with $\tr(\rho_i\rho_j)=1/(m+1)$ for $i\ne j$ and $\sum_i\rho_i=mI$ \cite{sicref}. We do not assume that such a set exists in every dimension.
+
+\disp{\textbf{Theorem 4 (minimum gain and equality).} For $m\ge2$ and $P_{ij}=\tr(\rho_i E_j)$,
+\begin{equation}
+ \eta(P)\le|\det P|^{1/(n-1)}\le \frac{1}{m+1}. \label{siclimit}
+\end{equation}
+Equality at the upper limit requires a SIC of preparations. Up to relabelling, the effects are $\rho_i/m$, or, only when $m=2$, $(I-\rho_i)/2$. Both choices attain the limit whenever available.}
+
+The determinant inequality is the $n=m^2$ case of Batle and Bednorz \cite{batle}. We include its short proof to separate the volume bound from the extra alignment forced by the minimum gain.
+
+\hd{Volume of a quantum probability table}
+Right multiplication by $P$ preserves $H_0$ and acts as the identity on the one-dimensional quotient of the row space by $H_0$ because it preserves row sums. Its determinant on $H_0$ is therefore $\det P$. For invertible $P$, the image of the $\ell_1$ unit ball in $H_0$ contains that ball scaled by $\eta(P)$. Comparing volumes proves the first inequality. For singular $P$ both sides of that inequality vanish.
+
+Let $t_j=\tr E_j$, $w_j=t_j/m$ and $\tau_j=E_j/t_j$. Zero effects imply a singular table, so take every $t_j>0$. Use real orthonormal coordinates for traceless Hermitian matrices in the Hilbert--Schmidt inner product. For a trace-one state $s$ define the row
+\[
+ u(s)=\frac1{\sqrt n}\left(1,\ \sqrt{m(m+1)}\,\operatorname{vec}(s-I/m)\right).
+\]
+Its squared length is $[1+m(m+1)(\tr s^2-1/m)]/n\le1$, with equality precisely for a pure state. Put these rows into $U$ for the $\rho_i$ and $V$ for the $\tau_j$. Direct multiplication yields
+\[
+ P=U\,\diag(1,\gamma,\ldots,\gamma)\,V^\top\,\diag(nw_j),
+ \qquad \gamma=1/(m+1).
+\]
+Hadamard's determinant bound and $\sum_j w_j=1$ give $|\det U|,|\det V|,\prod_j(nw_j)\le1$. This proves \eqref{siclimit}. Equality makes $U,V$ orthogonal and $w_j=1/n$. Their row inner products give the SIC overlaps. Orthogonality to the constant first column gives the required sums. In particular $P$ is doubly stochastic.
+
+\page{07\quad RIGIDITY}{Why the two tetrahedra must align}{align}
+At $\eta(P)=\gamma$, volume equality forces the two nested convex bodies in the previous proof to coincide. A proper containment of full-dimensional compact convex bodies with interior would increase volume. Right multiplication by $P/\gamma$ therefore preserves the $\ell_1$ norm on $H_0$.
+
+\textbf{Isometries on contrasts.} The extreme points from \pp{contrast} must be permuted. Consider the $n-1$ roots $e_i^\top-e_n^\top$ for $i<n$, omitting the common factor $1/2$. Their images are distinct roots and each pairwise difference is also a root. Two distinct ordered pairs have this property precisely when their first indices coincide or their second indices coincide. Once two share a first index and have different second indices, every further pair must have that same first index. The common second-index case is identical. These roots form a basis, so the map is a coordinate permutation, possibly with a global sign.
+
+After relabelling outputs, double stochasticity and the action on $H_0$ now give, with $J_n=\one\one^\top/n$,
+\[
+ P=J_n\ \pm\ \gamma (I-J_n).
+\]
+For the plus sign the diagonal probabilities are $1/m$. Since $E_i=\tau_i/m$ and the states are pure, $\tr(\rho_i\tau_i)=1$ forces $\tau_i=\rho_i$. The minus sign gives diagonal $(2-m)/m^2$, negative for $m>2$. For $m=2$ the diagonal vanishes, forcing $\tau_i=I-\rho_i$. Conversely these SIC implementations give the displayed matrices, which multiply every contrast norm by $\gamma$. This proves Theorem 4. \hfill$\square$
+
+\hd{A quantitative statement below the optimum}
+Suppose $\eta(P)\ge(1-\epsilon)\gamma$ with $0\le\epsilon<1$. Set $L=-(n-1)\log(1-\epsilon)$. The three nontrivial determinant factors on \pp{sic} are each at least $e^{-L}$, since none exceeds one. For either $W=U$ or $V$, let $\lambda_j>0$ be the eigenvalues of $WW^\top$. Then
+\[
+ \sum_j(\lambda_j-1-\log\lambda_j)\le2L,\qquad
+ \sum_j(nw_j-1-\log(nw_j))\le L .
+\]
+The first bound uses $\tr WW^\top\le n$ and the second uses normalisation. Since $(\sqrt x-1)^2\le x-1-\log x$, each matrix satisfies
+\[
+ \|WW^\top-I\|_{\rm op}\le 2\sqrt{2L}+2L .
+\]
+In particular every off-diagonal preparation overlap differs from $1/(m+1)$ by at most $\frac{m}{m+1}(2\sqrt{2L}+2L)$, and the same holds for normalised effects. These bounds control the two Gram matrices separately. They do not give a quantitative matching of individual effects to preparations or a distance to a particular SIC.
+
+For qubits, $\eta\le1/3$ makes exclusion optimal for the lower bound in Lemma 2. A different table could have a larger actual distance from the rebit set than that lemma detects.
+
+\page{08A\quad STATISTICAL INFERENCE}{A test that does not require a noise model}{test}
+The witness can be applied to an entire empirical table without estimating $v$ or selecting contrasts in advance. Assume $N$ independent draws from each of $n$ stationary row distributions, independently across rows. The null hypothesis is that the true square table $Q$ has a singular flag branch of weight at least $p$. This includes a rebit explanation of a four-label experiment with the stated flag bound.
+
+\disp{\textbf{Theorem 5 (one-sided test).} Let $\widehat Q$ be the empirical frequency table. Under the null, for $x>0$,
+\begin{equation}
+ \Pr\{\eta(\widehat Q)>1-p+x\}\ \le\ (2^n-2)e^{-4Nx^2}.
+ \label{hoeff}
+\end{equation}
+Thus a level-$\alpha$ test rejects when
+$\eta(\widehat Q)>1-p+\sqrt{\log((2^n-2)/\alpha)/(4N)}$.}
+
+\textit{Proof.} Fix a unit left null contrast $z$ for a true singular branch of weight at least $p$. It is fixed by the null model, independently of the sample, and need never be estimated. Since $\eta(\widehat Q)\le\|z\widehat Q\|_1$ and $\|zQ\|_1\le1-p$, rejection at margin $x$ requires $\|z(\widehat Q-Q)\|_1>x$. This row sums to zero. Its norm equals twice its maximum sum on a subset of outputs. For a fixed nontrivial subset the deviation is a sum of independent centred indicators with range lengths $|z_i|/N$ repeated $N$ times per row. Their squared lengths sum to $\sum_i z_i^2/N\le1/(2N)$. Hoeffding's inequality \cite{hoeffding} at $x/2$ gives $\exp(-4Nx^2)$. Take a union bound over the $2^n-2$ subsets. \hfill$\square$
+
+\hd{Worked example with synthetic counts}
+For $n=4$ let each row have 1,000 trials. The following deliberately symmetric example has diagonal count 25 and every other count 325.
+\[
+ C=\begin{pmatrix}25&325&325&325\\325&25&325&325\\325&325&25&325\\325&325&325&25\end{pmatrix},
+ \qquad \eta(C/1000)=0.300 .
+\]
+At $\alpha=0.05$ the margin is approximately $0.0375$. The test rejects for $p=0.8$ and does not reject for $p=0.7$. Equivalently, under a rebit model the largest flag mass has upper confidence bound $\min(1,1-\eta(\widehat Q)+\text{margin})$, about $0.7375$ here. This inference constrains a resource needed to simulate the table. It cannot establish the actual flag law.
+
+The companion program evaluates \eqref{inverse} with rational arithmetic. Fix the sampling rule, output alphabet and significance level before testing. A shared clock schedule, memory across rounds, input-dependent coordination or conditioning on successful detection can violate the model. A separate bound on coordination is needed to exclude the rebit explanation. The displayed counts were constructed for illustration.
+
+\page{08B\quad EXPERIMENTAL DESIGN}{How many trials could distinguish the models?}{power}
+A significance guarantee controls false rejections. Planning an experiment also requires the probability of detecting a specified alternative. The next calculation gives a conservative sufficient sample size under the same independent fixed-count design.
+
+\textbf{Power bound.} Suppose the actual channel has $g=\eta(Q)-(1-p)>0$. At level $\alpha$, the test in Theorem 5 rejects with probability at least $1-\beta$ whenever
+\begin{equation}
+ N>\frac{1}{g^2}
+ \left(\frac{\sqrt{\log((2^n-2)/\alpha)}}{2}
+ +\sqrt{\log\left(\binom n2(2^n-2)/\beta\right)}\right)^2 .
+ \label{powerlaw}
+\end{equation}
+\textit{Proof.} Write $D=\widehat Q-Q$. By the contrast ball description on \pp{contrast},
+\[
+ |\eta(\widehat Q)-\eta(Q)|\le \max_{z\in H_0,\ \|z\|_1=1}\|zD\|_1
+ =\tfrac12\max_{i<j}\|D(i,\cdot)-D(j,\cdot)\|_1 .
+\]
+For each row pair, the last half-norm is the maximum over output subsets of the difference of two centred sample proportions. The squared ranges sum to $2/N$. Hoeffding's inequality and a union bound over pairs and subsets give an upper tail of at most $\binom n2(2^n-2)e^{-Nx^2}$ at deviation $x$. Subtract its $1-\beta$ confidence margin from the true gain. Requiring the result to exceed the rejection threshold yields \eqref{powerlaw}. \hfill$\square$
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Assumed $p$ & Gain gap $g$ & Trials per input & Total trials\\
+\midrule
+$1$    & $1/3$    & 129 & 516\\
+$0.9$  & $7/30$   & 263 & 1,052\\
+$0.8$  & $2/15$   & 805 & 3,220\\
+$0.7$  & $1/30$   & 12,872 & 51,488\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 1 $\vert$} Sufficient counts for an ideal exclusion alternative $Q=P_1$, level $0.05$ and at least $90\%$ power. These are analytic design bounds. They need not be the smallest successful sample sizes.}
+
+\hd{Robustness to an unmodelled fraction of trials}
+If a fraction $\xi$ of trials instead uses an arbitrary stochastic channel, independently of the input and with the same mixture law across trials, the original singular branch retains mass at least $(1-\xi)p$. Substitute this value for $p$ in the test. For a noisy exclusion alternative the guarantee requires $v/3>1-(1-\xi)p$. At or below this boundary increasing $N$ cannot restore this particular separation. Without contamination, Theorem 1 gives an exact simulator whenever $q\le1-v/3$.
+
+\page{09\quad RECONSTRUCTION}{When does a rank test identify the scalars?}{model}
+The operational results used ordinary quantum mechanics for the constructions and only linear rank for the obstruction. We now specify a class of theories in which excluding a three-dimensional record space selects the complex field. The structure below is a hypothesis about how alternatives and independent systems combine.
+
+\hd{Three assumptions on recorded responses}
+\textbf{A. Additive amplitudes and one mixer.} Let $\A$ be a nonzero associative unital algebra over $\Q$, with no requirement of commutativity. A function $w:\A\to[0,\infty)$ has $w(1)=1$ and $w(x)=0$ exactly for $x=0$. One invertible matrix $M\in M_N(\A)$ satisfies
+\begin{equation}
+ \sum_j w((Mv)_j)=\sum_j w(v_j) \quad\text{for all }v\in\A^N. \label{mix}
+\end{equation}
+Two entries of the same row act surjectively by left multiplication. Units suffice. We assume neither continuity of $w$ nor a product law for scalar weights.
+
+\textbf{B. Complete analyser access.} The real test space on $n$ channels is
+\begin{equation}
+ \E_n=\operatorname{span}_\R\left\{v\mapsto w\Big(\sum_{i=1}^n a_i v_i\Big)
+       \ \bigg|\ a\in\A^n\right\},\qquad D(n)=\dim_\R\E_n . \label{anal}
+\end{equation}
+All columns and settings including zero are available. Records are evaluations at columns and positive sums of evaluations. The rank count uses unnormalised intensities and their real linear span. The signed linear combinations are used for analysis, not as probability outcomes. Require only $s=D(1)<\infty$. The lemma on \pp{finite} implies $d=D(2)<\infty$. Two binary systems have four joint channels with the same rule \eqref{anal}.
+
+\textbf{C. Room for independent experiments.} For at least one nonsingular table $T$ pairing $d$ binary preparations and $d$ binary tests, the paired preparations and tests realise $T\otimes T$ in the four-channel space. The local bases exist because evaluations separate functions and the generating analysers span $\E_2$. Each joint table factors through $\E_4$ and hence
+\begin{equation}
+                     D(4)\ge d^2 . \label{prod}
+\end{equation}
+Only this inequality is used. The assumption concerns observable product statistics. It specifies no multiplication rule for the underlying joint columns.
+
+\disp{\textbf{Theorem 6 (scalar reconstruction).} Under A--C, $w(xy)=w(x)w(y)$. The completion of $\A$ in $\sqrt{w}$ is isometrically isomorphic as a unital real algebra to $\R$ or $\C$ with squared absolute value as weight. The respective dimensions are $D(n)=n(n+1)/2$ and $D(n)=n^2$.}
+
+Here \emph{binary} means two amplitude channels. It does not bound the number of possible preparations, settings or outcomes. The theorem identifies the completion. A dense rational subalgebra need not already contain every complex number.
+
+\page{10A\quad PROOF OF THEOREM 6}{How the mixer determines the degree of the weight}{proof}
+\textbf{Step 1. Isolate one output.} Write $\Delta_a w(x)=w(x+a)-w(x)$. For the specified row $j$, put $h=M^{-1}e_jc$ with $e_j$ a coordinate column. The device sends $h$ to a change of $c$ in that output alone. Subtracting \eqref{mix} at $v$ from the same identity at $v+h$ gives
+\[
+ \Delta_c w((Mv)_j)=\sum_i\Delta_{h_i}w(v_i).
+\]
+Take independent finite differences in the two specified input coordinates. Every term on the right depends on at most one of them. On the left the increments can be any $a,b$ by surjectivity, and $(Mv)_j$ can be any $x$ by invertibility. Consequently
+\[
+ \Delta_a\Delta_b\Delta_c w(x)=0\qquad (a,b,c,x\in\A).
+\]
+No differentiability or bound on the size of an input has entered.
+
+\textbf{Step 2. Use positivity on rational lines.} Set
+\[
+ 2B(x,y)=\Delta_x\Delta_y w(0)=w(x+y)-w(x)-w(y).
+\]
+The second differences are independent of their base point. Since $\Delta_{x+y}=\Delta_x+\Delta_y+\Delta_x\Delta_y$, the symmetric form $B$ is additive in each variable and therefore rational bilinear. Expanding shows that $L(x)=w(x)-B(x,x)$ is additive. For arbitrarily small rational $r$ of either sign,
+\[
+ 0\le w(rx)=r^2 B(x,x)+rL(x).
+\]
+Thus $L=0$ and $B$ is positive definite. Testing $w(x+ry)$ on dense rational $r$ gives Cauchy--Schwarz. We can complete in the resulting inner product, deferring the extension of multiplication until its continuity is proved.
+
+\textbf{Step 3. Count the scalar forms.} Let $V$ be the real span of $F_{a,b}(x,y)=B(ax,by)$ on $\A\times\A$. Transposition exchanges $a$ and $b$. Let $s$ and $k$ be the dimensions of the symmetric and alternating parts. In particular $s=D(1)$, as the symmetric part is spanned by $F_{a,a}$ since
+\[
+ F_{a,b}+F_{b,a}=F_{a+b,a+b}-F_{a,a}-F_{b,b}.
+\]
+The diagonal tests on a given coordinate span $s$ dimensions by polarisation. On an unordered pair, subtracting the two diagonal responses from their joint response isolates $2F_{a,b}(v_i,v_j)$. This embeds $V$ into $\E_2$. The next lemma ensures that $s+k$ is finite. The diagonal and pair spaces are linearly independent by restricting a putative relation first to columns with only one nonzero coordinate and then to two. Quadratic expansion exhausts the tests. Hence
+\begin{equation}
+ D(n)=ns+\binom n2(s+k),\quad d=3s+k,\quad D(4)=6d-8s. \label{count}
+\end{equation}
+
+
+\page{10B\quad FINITENESS LEMMA}{One channel bounds all the others}{finite}
+Only the scalar response dimension $s=D(1)$ has to be finite. The possible difficulty is an infinite space of alternating forms invisible to a single channel. Associativity and positivity rule this out. We give the argument before using any multiplication on a completed space.
+
+\disp{\textbf{Finiteness lemma.} For the quadratic form of Step 2, if $s<\infty$ then
+\[
+                  \dim V\le(s+3s^2)^2,\qquad d\le 2s+(s+3s^2)^2 .
+\]
+The constants here suffice for finiteness. No optimality is claimed.}
+
+\textbf{Pass to a real inner product space.} Extend scalars algebraically to $W=\R\otimes_\Q\A$, extending $B$ bilinearly to $B_0$. Each finite Gram matrix is positive semidefinite over $\R$ by density of rational coefficients. Its form may acquire null vectors. Write $N_0$ for the radical of $B_0$, $E=W/N_0$ and $\pi:W\to E$. We use $E$ only as an inner product space. We do not assume $N_0$ is an ideal.
+
+For each $a\in W$ the symmetric form $B_0(ax,y)+B_0(x,ay)$ belongs to the $s$-dimensional real extension of the symmetric test span. This follows by linearity and polarisation from \eqref{anal}. Its kernel as a linear function of $a$ is a subspace $K$ of codimension at most $s$. For $a\in K$, $B_0(ax,y)=-B_0(x,ay)$, so $aN_0\subset N_0$. These multiplications induce skew-symmetric operators on $E$. Denote their space by $\mathcal K$.
+
+\textbf{Bound the skew operators.} In the algebra generated by $\mathcal K$ all operators are induced by left multiplication, by associativity. Its symmetric operators form a space of dimension at most $s$, since each is determined by the symmetric form just described, pulled back to $W$. For any nonzero subspace $U\subset\mathcal K$, choose $A\in U$ nonzero. The constraint $AB+BA=0$ on $B\in U$ costs at most $s$ dimensions because the anticommutator is symmetric. If all such $B$ satisfy $BA=0$, their common kernel contains $\operatorname{im}A$.
+
+Otherwise choose such a $B$ with $BA\ne0$. Impose on $X\in U$ anticommutation with both $A,B$, then $XAB=0$. The last constraint costs at most $s$ more dimensions because the product of three pairwise anticommuting skew operators is symmetric. The resulting subspace kills $\operatorname{im}(AB)\ne0$.
+
+In either case a subspace of codimension at most $3s$ has strictly larger common kernel, since the added nonzero image lies in $\operatorname{im}A\perp\ker A$. Thus the dimension of the span of the squares strictly drops, as $\ker X^2=\ker X$ for skew $X$. These squares are symmetric. After at most $s$ drops only zero remains. Hence $\dim\mathcal K\le3s^2$. Finally $a\mapsto(x\mapsto\pi(ax))$ has image dimension at most $s+3s^2$ by restriction to $K$. Pairing two such maps produces every $F_{a,b}$, proving the lemma. \hfill$\square$
+
+\page{11\quad PROOF OF THEOREM 6}{Why only a line and a plane remain}{completion}
+\textbf{Step 4. Independent statistics force calibration.} Since $F_{1,1}=B$, we have $s\ge1$. Combining \eqref{prod} and \eqref{count} gives
+\[
+ (d-3)^2+8(s-1)\le1.
+\]
+As $d\ge3s$, the only possibilities are $s=1$ and $k=0,1$. In particular, $F_{a,a}=c(a)B$. Setting $x=y=1$ gives $c(a)=w(a)$, and setting $y=x$ now gives
+\[
+                         w(ax)=w(a)w(x).
+\]
+The product law for sequential scalar weights follows from the dimension constraint for independent experiments.
+
+\textbf{Step 5. Complete the algebra.} Rational scalar multiplication extends by limits to real multiplication on the inner product completion $H$. The algebra product extends as well since
+\[
+ \|xy-x'y'\|\le\|x-x'\|\,\|y\|+\|x'\|\,\|y-y'\|.
+\]
+The associative law, unit and multiplicativity survive by continuity. To bound the real dimension, restrict $V$ to $y=1$. Its span contains every function $x\mapsto B(x,b)$ with $b\in\A$, by taking $F_{1,b}$. If $H$ contained $s+k+1$ independent vectors, density would give as many elements of $\A$ with nonsingular Gram matrix. Their functions would be independent, contradicting $\dim V=s+k$. Thus $\dim_\R H\le1+k$.
+
+\textbf{Step 6. Recover the imaginary unit.} With $k=0$ only the real line spanned by $1$ remains. With $k=1$ a line is impossible, since multiplication on a unital real line makes every $F_{a,b}$ symmetric. Choose a unit $u\perp1$ in the resulting plane. Write $L_a x=ax$. Polarising the norm identity gives $L_a^*L_a=\|a\|^2 I$. Apply this to $1+u$ and subtract the identities for $1$ and $u$ to get $L_u^*=-L_u$. Hence $L_u^2=-I$ and $u^2=-1$. Bilinearity identifies $x1+yu$ with $x+iy$ isometrically. Equation \eqref{count} gives the claimed dimensions. \hfill$\square$
+
+\hd{The cone of completed records}
+Over either resulting field, a row analyser $a$ on a column $v$ has response $a(vv^*)a^*$. Positive sums give $X=\sum_j v_jv_j^*$. Conversely the spectral theorem gives every positive semidefinite matrix this way in the completed model. The trace pairing with rank-one tests separates different $X$ by polarisation. Normalising by the sum over the coordinate tests imposes $\tr X=1$.
+
+If every linear response between zero and the trace on this cone is allowed, its representing matrix satisfies $0\le E\le I$ by evaluation on rank-one records. A complete measurement then obeys $\sum E_j=I$. This last operational choice explains when the usual measurement set is available. The lower bounds require only linearity on the record space.
+
+\page{12\quad A SHARP DIMENSION GAP}{How much of the product table is needed?}{gap}
+The exact product postulate can be weakened. Other algebras leave a definite deficit in the available rank. This statement requires the exact mixer and analyser assumptions, including finite $s$.
+
+\disp{\textbf{Theorem 7.} Under A and B, if $D(4)>(7/9)d^2$, then the conclusion of Theorem 6 holds. The constant $7/9$ is attained by quaternionic amplitudes with the squared quaternion norm.}
+
+\textit{Proof.} If $s\ge2$, then $d\ge6$ and $(6d-16)/d^2$ decreases for $d\ge6$. Therefore $D(4)/d^2\le20/36$. If $s=1$, calibration and completion follow as before. We claim that $d=5$ is impossible. In this case $k=2$ and the dimension estimate gives $\dim H\le3$. In a real space of dimension at most two, continuous alternating forms span at most one dimension. All $F_{a,b}$ extend continuously to $H$, so $\dim H=3$ would be necessary.
+
+Take orthonormal $u,v\perp1$. Left multiplication by either is orthogonal and skew-adjoint by Step 6. The unit vector $uv$ is orthogonal to $1$ since $\langle1,uv\rangle=-\langle u,v\rangle$. It is orthogonal to $u$ by orthogonality of $L_u$ and to $v$ by skew-adjointness. This contradicts dimension three. Thus for $s=1$ either $d=3,4$ or $d\ge6$. In the latter case $(6d-8)/d^2\le28/36=7/9$.
+
+For sharpness use the rational quaternions with $w(x)=\bar x x$ and the real orthogonal mixer with rows $(3,4)/5$ and $(-4,3)/5$. Here $F_{a,b}(x,y)=\langle x,\bar a b y\rangle$. The four quaternion basis elements give independent forms by restriction to $y=1$, and span them all. Thus $s=1,k=3,d=6,D(4)=28$. This is sharpness of the dimension ratio, without any assertion of an independent quaternionic tensor product. \hfill$\square$
+
+\hd{A perturbation bound with a specified scale}
+Let $T$ be a complete nonsingular binary pairing table and $U$ any $d^2\times d^2$ joint table factoring through $\E_4$. Form $W=(T^{-1}\otimes T^{-1})U$. If
+\[
+ \frac{\|I-W\|_{\rm F}}{d}<\frac{\sqrt2}{3},
+\]
+then the scalar conclusion still follows. Otherwise an excluded algebra would give $\dim\ker W\ge2d^2/9$, and summing the squared errors on an orthonormal basis starting in this kernel would already reach the threshold. Here $\|\cdot\|_{\rm F}$ is the Frobenius norm. This bound applies to the underlying tables. An ill-conditioned $T$ can amplify small sampling errors. The assertion assumes a known complete basis and does not establish stability of the mixer law from noisy data.
+
+\page{13\quad LIMITS OF THE RECONSTRUCTION}{A model with infinitely many scalar responses}{infinite}
+The scalar finiteness hypothesis in B plays a substantive role. We construct an algebra satisfying A and the independent pairing rule for arbitrarily large finite tables. Its weights fail multiplicativity.
+
+Let $\A=\Q[x_1,x_2,\ldots]$ be the polynomial ring in countably many commuting variables, with finite support for every polynomial. Write $f=\sum_\alpha f_\alpha x^\alpha$ and $w(f)=\sum_\alpha f_\alpha^2$. This is positive definite. The rational orthogonal mixer on \pp{gap} preserves total weight coefficient by coefficient and has the required surjectivity. But
+\[
+ w(1+x_1)=2,\qquad w((1+x_1)^2)=6\ne4 .
+\]
+Already $D(1)$ is infinite. The single-channel tests span $w((1+x_j)f)-2w(f)=2\langle f,x_jf\rangle$, giving $2\delta_{jk}$ on $f=1+x_k$. The binary response space is infinite too. Subtracting the two individual responses from $w(v_1+x_jv_2)$ and dividing by two yields $\langle v_1,x_jv_2\rangle$. On $(v_1,v_2)=(x_k,1)$ these responses give the infinite identity matrix.
+
+\hd{How independent tables still fit}
+Define two unital embeddings $L:x_i\mapsto x_{2i}$ and $R:x_i\mapsto x_{2i-1}$. Since the two sets of variables are disjoint, every monomial in $L(f)R(g)$ has a unique pair of source monomials. Therefore
+\[
+                   w(L(f)R(g))=w(f)w(g).
+\]
+For local columns $v,u$ and rows $a,b$ take joint entries $L(v_i)R(u_j)$ and $L(a_i)R(b_j)$. Their contraction is $L(av)R(bu)$. This gives the required product response for every such pair, extending by linearity to finite tables. The example has a common four-channel calculus and independent statistics in precisely this sense. It asserts no additional consistency law for all parenthesisations of multipartite systems.
+
+\hd{Finite comparison models}
+For $\Q$ and $\Q(i)$ with squared modulus the same rational mixer and ordinary tensor products satisfy A--C. On $\Q(i)$ the weight $w(x+iy)=x^2+2y^2$ still obeys A but yields independent symmetric forms from $1$ and $i$, violating C. The companion calculation uses basis vectors and their pair sums on both sides of each response to recover the following ranks.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule Model & $D(1)$ & $D(2)$ & $D(4)$ & $D(2)^2$\\
+\midrule
+Real squared norm &1&3&10&9\\
+Complex squared norm &1&4&16&16\\
+Quaternion squared norm &1&6&28&36\\
+Anisotropic complex weight &3&10&36&100\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\page{14\quad THE LOGICAL CONNECTION}{What selects the complex branch?}{bridge}
+\disp{\textbf{Corollary 8.} Assume A and B and either C or the strict dimension inequality of Theorem 7. Suppose that for each flag the communication probabilities factor linearly through the binary record space. If $\eta(Q)>1-p$ for a four-label table and a justified lower bound $p$ on the largest flag probability, the completion is complex. The same holds if the two largest true errors relative to $P_v$ sum to less than $[v/3-(1-p)]_+$.}
+
+Indeed, a real completion has $d=3$. Every conditional table then factors through a three-dimensional space and is singular. Lemma 2 excludes it in either case. Theorem 5 supplies a statistical version. Neither the measurement table nor the test alone certifies the amplitude postulates.
+
+\hd{An alternative using local tomography}
+Under the same scalar hypotheses, if products of tests are bilinear in the local test spaces and separate all joint records, then $D(4)\le d^2$. The $d^2$ basis products span the product tests. A signed record vanishing on them all is a difference of positive sums with identical product statistics. By separation that difference is zero. The real case fails since $10>9$. Concretely, for $J=\left(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\right)$ the distinct real states $(I_4\pm J\otimes J)/4$ are positive because $(J\otimes J)^2=I_4$, and all symmetric product tests agree because $\tr(JS)=0$ for symmetric $S$. This is the extra real joint parameter familiar from Ref.~\cite{hardy}.
+
+Other reconstructions use a pair of real coordinates \cite{goyal}, composition algebras \cite{kop} or Jordan structure with tomography \cite{barnum,niest}. Here the choice of analyser family and the product rank constraint supply the restrictions. Real descriptions with different composite rules \cite{real} are outside the scope of an exclusion based on this model.
+
+\hd{From a semiring to assumption A}
+One sufficient starting point is a nontrivial semiring without zero divisors, generated as finite sums of units $rg$ with central positive rational $r$ and $g$ in a finite group of units. Suppose an invertible mixer has two nonzero entries $M_{kj},M_{\ell j}$ in column $j$, $k\ne\ell$. If zero sums had only zero terms, the off-diagonals of $M^{-1}M$ would force columns $k,\ell$ of $M^{-1}$ to be supported only on row $j$. Both are nonzero, so $(MM^{-1})_{k\ell}$ would contain a nonzero term. This is impossible.
+
+Expand a nontrivial zero sum into units before dividing by one of them. This gives $1+v=0$, hence $x+xv=0$. The resulting ring contains $\Q$ since every positive integer is a unit. It is finite dimensional over $\Q$ by the finite group hypothesis. Nonzero left multiplication is injective and hence surjective. A mixed column of an invertible square matrix implies a mixed row by counting nonzeros. With conservation \eqref{mix} this gives A. The extra hypotheses on generation and calibration of the unit remain explicit.
+
+\page{APPENDIX A\quad RELATIONAL GEOMETRY}{What information is lost in a Lorentz comparison?}{geo}
+The statistical theorems are complete without any spacetime interpretation. This appendix examines a further hypothesis of the relational programme. It asks whether the matrices that describe two-channel records can also determine the spacetime in which observations take place.
+
+\hd{The record cone and a link}
+Write a complex Hermitian record as $X=tI+xX_{\rm P}+yY_{\rm P}+zZ_{\rm P}$, using subscripts for the Pauli matrices. Its determinant is $t^2-x^2-y^2-z^2$ and positivity means $t\ge\sqrt{x^2+y^2+z^2}$. The action $X\mapsto SXS^\dagger$ for $S\in SL(2,\C)$ preserves this determinant. The resulting space of records is four dimensional. The variables still label intensities.
+
+For a normalised two-qubit coefficient matrix $A$ of full rank, with $\tr A^\dagger A=1$, choose the comparison
+\[
+ X\mapsto\frac{A J X J^\dagger A^\dagger}{|\det A|},
+ \qquad J=\begin{pmatrix}0&1\\-1&0\end{pmatrix}.
+\]
+Every $S$ above has such an encoding. Put $A=SJ^{-1}/\sqrt{\tr S^\dagger S}$. Then $|\det A|=1/\tr S^\dagger S$ and $AJ/\sqrt{|\det A|}=S$. This is an encoding of a chosen transport on a link. An arbitrary boost need not be a trace-preserving physical quantum operation. Correlation-induced holonomies have a related history \cite{will}.
+
+\hd{The base is additional information}
+On a set $X$ take one arrow $r_{xy}$ per ordered pair and compose by $r_{yz}r_{xy}=r_{xz}$. Every bijection of underlying sets induces an isomorphism of these groupoids. In particular $\R^4$ and $\R^{10}$ have equal cardinality. One may give each hom-set a copy of $\C$, add parallel coefficients and multiply on composition. The same isomorphism persists, even after attaching identical matrix experiments at each object. The usual smooth structures have different dimensions. No topology, adjacency data or causality has been included in the isomorphism.
+
+\hd{From transport to a physical interval}
+On an assumed smooth four-manifold let $e=(e^I)$ be a coframe, so each tangent vector is identified with an internal vector. With $\eta_{IJ}=\diag(-1,1,1,1)$ set $g=\eta_{IJ}e^I\otimes e^J$. This sign convention gives minus the determinant on internal records. A Lorentz connection $\Omega$ describes internal transport, whereas $e$ supplies the identification with tangent vectors. Recovering the latter from the former is an inverse problem. Connection formulations of general relativity use extra curvature or field equations \cite{pure}. The next result concerns the real, nonchiral, zero-cosmological-constant vacuum equation.
+
+\page{APPENDIX B\quad RECONSTRUCTION}{A local existence test for the coframe}{coframe}
+Let $F=d\Omega+\Omega\wedge\Omega$ and write $D=D_\Omega$ for the covariant exterior derivative. Define the pointwise real linear map from internal one-forms to dual internal three-forms
+\[
+ (\mathcal L_F h)_I=\epsilon_{IJKL}h^J\wedge F^{KL}.
+\]
+The domain and target each have dimension 16. We seek an invertible $e$ satisfying both $\mathcal L_F e=0$ and $De=0$. Together they are the torsion-free vacuum Einstein equations in a coframe. Assume smooth coefficients and constant rank 15 on an open patch. The kernel forms a smooth line bundle. Choose a smooth local generator $b$ and check that it is an invertible coframe throughout the patch. If it is singular at a point, no solution is invertible there.
+
+\disp{\textbf{Theorem 9.} For an invertible generator $b$ let $E_I$ be its dual frame and set
+\[
+ \theta=-\frac13\sum_I\iota_{E_I}Db^I,\qquad
+ R^I_b=Db^I-\theta\wedge b^I .
+\]
+An invertible torsion-free vacuum coframe exists locally throughout the patch exactly when $R_b=0$. When this holds, $d\theta=0$. On a connected patch with a global invertible generator, a global solution exists precisely when $R_b=0$ and all periods of $\theta$ vanish. The solution is unique up to a nonzero constant.}
+
+\textit{Proof.} Every candidate equals $\lambda b$ with $\lambda$ nowhere zero. The equation $D(\lambda b)=0$ gives $Db=-d\log|\lambda|\wedge b$. Contracting $\theta\wedge b^I$ with $E_I$ and summing gives $-3\theta$, so the displayed trace extracts the only possible one-form. Replacing $b$ by $fb$ shifts $\theta$ by $d\log|f|$ and multiplies $R_b$ by $f$. The vanishing test and periods are independent of this choice.
+
+Suppose $R_b=0$. We show why the scale equation is integrable. In the $b$ frame write $F^{KL}=\frac12 F^{KL}{}_{AB}b^A\wedge b^B$. Contracting the two alternating symbols in $\mathcal L_F b=0$ gives, up to a common nonzero factor,
+\[
+ \delta_I^M F^{KL}{}_{KL}-2F^{MK}{}_{IK}=0.
+\]
+Tracing in four dimensions yields $F^{KL}{}_{KL}=0$, hence the Ricci contraction $\sum_I\iota_{E_I}F^I{}_J$ vanishes. This algebraic argument uses antisymmetry within the two index pairs and needs no pair-exchange symmetry.
+
+Now $F^I{}_J\wedge b^J=D^2b^I=d\theta\wedge b^I$. Contract with $E_I$ and sum. The left side vanishes by the Ricci contraction and $F^I{}_I=0$. The right side equals $(4-2)d\theta$. Thus locally $\theta=df$ and $e=e^{-f}b$ works. Globally a potential exists exactly for zero periods. Two potentials differ by a constant. \hfill$\square$
+
+\page{APPENDIX C\quad WORKED EXAMPLES}{Schwarzschild transport with two coframes}{examples}
+The closedness step in Theorem 9 is consistent with the general theory of connections with vectorial torsion \cite{agricola}. In the absence of a global kernel generator a global coframe would itself trivialise the kernel line, so that obstruction must also be checked. Even a complete list of parallel transports does not demand a particular vacuum equation.
+
+\hd{A rank-15 computation in the Schwarzschild exterior}
+On a regular angular patch take $M>0$, $r>2M$, $N^2=1-2M/r$ and
+\[
+ b^0=Ndt,\quad b^1=dr/N,\quad b^2=r\,d\vartheta,\quad b^3=r\sin\vartheta\,d\varphi .
+\]
+The independent nonzero connection forms, with the rest given by Lorentz compatibility, are
+\[
+ \Omega^0{}_1=NN'dt,\quad \Omega^2{}_1=N\,d\vartheta,\quad
+ \Omega^3{}_1=N\sin\vartheta\,d\varphi,\quad \Omega^3{}_2=\cos\vartheta\,d\varphi .
+\]
+Substitution gives $Db=0$. With both internal indices raised, $F^{IJ}=c_{IJ}b^I\wedge b^J$ for $I<J$. In order $01,02,03,12,13,23$, the coefficients are
+\[
+ \left(-(NN')',-\frac{NN'}r,-\frac{NN'}r,-\frac{NN'}r,-\frac{NN'}r,
+ \frac{1-N^2}{r^2}\right)=\frac{M}{r^3}(2,-1,-1,-1,-1,2).
+\]
+Each off-diagonal entry $h^J{}_I$ of a candidate $h$ multiplies a distinct output coordinate through the nonzero complementary curvature coefficient. This gives rank 12. On diagonal entries the remaining matrix, after removing row signs and a common factor, is
+\[
+ \begin{pmatrix}0&2&-1&-1\\2&0&-1&-1\\-1&-1&0&2\\-1&-1&2&0\end{pmatrix},
+ \qquad \text{eigenvalues }0,4,-2,-2 .
+\]
+Thus the rank is 15 with the identity as kernel generator in this frame. The example satisfies the existence test, with $\theta=0$.
+
+\hd{What happens without the vacuum equation?}
+Replace $r$ by $r-a$ only in the two angular coframe entries with $a\ne0$ and $r>\max(2M,a)$. The radial derivative of $r-a$ is still one, and angular terms cancel with the same common factor. Consequently the same $\Omega$ is torsion free for this second coframe. It is not proportional to $b$, hence it cannot lie in the vacuum kernel. Explicitly, at areal radius $R=r-a$, put $f=1-2M/(R+a)$. The Einstein tensor of $-fdt^2+dR^2/f+R^2d\Omega_2^2$ has
+\[
+ G^t{}_t=(Rf'+f-1)/R^2=-2Ma/[R^2(R+a)^2]\ne0 .
+\]
+Internal Lorentz transport and torsion freedom alone still leave physically inequivalent metrics.
+
+\page{APPENDIX D\quad LIMITS AND DISCUSSION}{Global geometry and the choice of dynamics}{global}
+\hd{Flat vacuum metrics with identical Lorentz transport}
+On $\R\times(\R^3/\mathbb Z^3)$ take coframes $(dt,dx,dy,dz)$ and $(dt,2dx,dy/2,dz)$. Both are closed, with the same zero Lorentz connection, zero curvature and zero torsion. Both metrics solve the vacuum equations. Their spatial covolumes equal one, but the lengths of the shortest nonzero spatial lattice vectors are $1$ and $1/2$.
+
+To exclude a spacetime homothety, lift it to the Minkowski universal covers. The lift preserves their flat affine connections and is therefore affine. Its linear part is a constant dilation times a Lorentz transformation. It conjugates the deck translations and consequently maps the two spacelike lattice spans onto each other by a Euclidean similarity. The shortest lattice length divided by the cube root of the covolume is invariant, contradicting the two values above. The metrics agree locally up to isometry. The missing global information is the translational periods of the coframe. The reconstruction operator has rank zero throughout.
+
+\hd{Which action is being varied?}
+Locality, coordinate invariance and local Lorentz frame invariance admit the family of four-dimensional metric actions
+\[
+ S_\beta=\frac1{2\kappa}\int (R+\beta R^2)\sqrt{-g}\,d^4x .
+\]
+Here $R$ uses the Levi-Civita connection. With compactly supported metric variations and minimally coupled matter the field equations are \cite{fr}
+\[
+ (1+2\beta R)R_{\mu\nu}-\tfrac12(R+\beta R^2)g_{\mu\nu}
+ +2\beta(g_{\mu\nu}\Box-\nabla_\mu\nabla_\nu)R=\kappa T_{\mu\nu}.
+\]
+Their trace $6\beta\Box R-R=\kappa T$ is algebraic at $\beta=0$ and contains a wave operator for $\beta\ne0$. Common symmetries therefore allow distinct dynamics.
+
+This counterexample concerns the metric action class. The scalar $R^2$ uses the inverse frame. If one instead restricts the variables to polynomial wedge products of coframes and Lorentz curvatures, the familiar invariant terms quadratic in curvature are the Euler and Pontryagin forms. Their compactly supported variations vanish by $DF=0$. Uniqueness theorems for symmetric divergence-free natural metric tensors of order at most two likewise require extra hypotheses \cite{lovelock}.
+
+\hd{Conclusion}
+The operational test has a sharp interpretation only with an explicit account of message dimension and device coordination. The scalar theorem supplies one set of assumptions under which that test identifies complex arithmetic. The determinant of two-channel records then supplies a Lorentz cone. Selecting a physical base, a soldering of frames to displacements and a gravitational law still requires independent physical input. The existence test of Theorem 9 becomes available after imposing one such law. These arguments leave the microscopic origin of that law open.
+
+\linespread{1}\selectfont
+\page{SOURCES AND METHODS}{References and reproducibility}{refs}
+{\small
+\begingroup
+\renewcommand{\section}[2]{}\makeatletter\def\@biblabel#1{#1.}\makeatother
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{hk} Heinosaari, T. \& Kerppo, O. \arx{1903.04899}{Communication of partial ignorance with qubits}. \emph{J. Phys. A} \textbf{52}, 395301 (2019), especially Example 6.
+\bibitem{elliott} Elliott, T. J. \arx{2505.16523}{Strict advantage of complex quantum theory in a communication task}. \emph{Phys. Rev. A} \textbf{111}, 062401 (2025), Appendix D.
+\bibitem{lean} trureturing. \href{https://www.trureturing.org/research/elliott-2025-rebit-minimum-distance/}{The minimum average trace distance of a rebit strategy for Elliott's exclusion task is exactly 1/12}. Public proof record, \texttt{RebitExclusionDistance.result}.
+\bibitem{vicente} de Vicente, J. I. \arx{1611.01105}{Shared randomness and device-independent dimension witnessing}. \emph{Phys. Rev. A} \textbf{95}, 012340 (2017).
+\bibitem{ipsen} Ipsen, I. C. F. \& Selee, T. M. \href{https://doi.org/10.1137/090752948}{Ergodicity coefficients defined by vector norms}. \emph{SIAM J. Matrix Anal. Appl.} \textbf{32}, 153--200 (2011).
+\bibitem{sicref} Renes, J. M., Blume-Kohout, R., Scott, A. J. \& Caves, C. M. \arx{quant-ph/0310075}{Symmetric informationally complete quantum measurements}. \emph{J. Math. Phys.} \textbf{45}, 2171 (2004).
+\bibitem{batle} Batle, J. \& Bednorz, A. \arx{2305.08395}{Null dimension witness based on single measurements}. \emph{Phys. Rev. A} \textbf{108}, 062202 (2023).
+\bibitem{hoeffding} Hoeffding, W. \href{https://doi.org/10.1080/01621459.1963.10500830}{Probability inequalities for sums of bounded random variables}. \emph{J. Am. Stat. Assoc.} \textbf{58}, 13--30 (1963).
+\bibitem{hardy} Hardy, L. \& Wootters, W. K. \arx{1005.4870}{Limited holism and real-vector-space quantum theory}. \emph{Found. Phys.} \textbf{42}, 454--473 (2012).
+\bibitem{goyal} Goyal, P., Knuth, K. H. \& Skilling, J. \arx{0907.0909}{Origin of complex quantum amplitudes and Feynman's rules}. \emph{Phys. Rev. A} \textbf{81}, 022109 (2010).
+\bibitem{kop} K\"oplinger, J., Habeck, M. \& Goyal, P. \arx{2508.14822}{Operational reconstruction of Feynman rules for quantum amplitudes via composition algebras}. \emph{Int. J. Theor. Phys.} \textbf{65}, 128 (2026).
+\bibitem{barnum} Barnum, H. \& Wilce, A. \arx{1202.4513}{Local tomography and the Jordan structure of quantum theory}. arXiv:1202.4513.
+\bibitem{niest} Niestegge, G. \arx{2001.11421}{Local tomography and the role of the complex numbers in quantum mechanics}. \emph{Proc. R. Soc. A} \textbf{476}, 20200063 (2020).
+\bibitem{real} Barrios Hita, P. et al. \arx{2503.17307}{Quantum mechanics based on real numbers: A consistent description}. \emph{Phys. Rev. Lett.} \textbf{136}, 240202 (2026).
+\bibitem{will} Williamson, M. S. et al. \arx{1102.5609}{Global asymmetry of many-qubit correlations: A lattice gauge theory approach}. \emph{Phys. Rev. A} \textbf{84}, 032302 (2011).
+\bibitem{pure} Krasnov, K. \arx{1103.4498}{New action principle for general relativity}. \emph{Phys. Rev. Lett.} \textbf{106}, 251103 (2011).
+\bibitem{agricola} Agricola, I. \& Kraus, M. \arx{1509.08944}{Manifolds with vectorial torsion}. arXiv:1509.08944, Proposition 3.2.
+\bibitem{fr} Sotiriou, T. P. \& Faraoni, V. \arx{0805.1726}{$f(R)$ theories of gravity}. \emph{Rev. Mod. Phys.} \textbf{82}, 451--497 (2010).
+\bibitem{lovelock} Navarro, A. \& Navarro, J. \arx{1005.2386}{Lovelock's theorem revisited}. \emph{J. Geom. Phys.} \textbf{61}, 1950--1956 (2011).
+\end{thebibliography}
+\endgroup
+\textbf{Reproducibility.} The source bundle contains the typeset source, a count-table calculator and exact finite checks for the constructions, response ranks and curvature operator. No external data are required. The proofs establish the universal statements. The numerical examples use synthetic inputs.
+
+\textbf{Draft preparation.} OpenAI Codex assisted with mathematical development, literature searches, drafting and computational checks. This preprint is a working draft for independent review.}
+\end{document}
